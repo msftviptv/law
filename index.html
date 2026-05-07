@@ -1,0 +1,189 @@
+// Firebase Setup Required // npm install firebase react-router-dom // ثم أضف بيانات Firebase الخاصة بك
+
+import { initializeApp } from 'firebase/app'; import { getFirestore } from 'firebase/firestore';
+
+const firebaseConfig = { apiKey: 'AIzaSyCp3xqZstYOJRnaYZo3F3Zx0AunWEKxc7o', authDomain: 'atef-32e4b.firebaseapp.com', projectId: 'atef-32e4b', storageBucket: 'atef-32e4b.firebasestorage.app', messagingSenderId: '974295300703', appId: '1:974295300703:web:773285f8645d50b34a39ea', };
+
+const app = initializeApp(firebaseConfig); export const db = getFirestore(app);
+
+export default function AtefLawOfficeManager() { const stats = [ { title: 'القضايا', value: 128 }, { title: 'جلسات اليوم', value: 14 }, { title: 'المهام الإدارية', value: 9 }, { title: 'الموكلين', value: 63 }, ];
+
+const sessions = [ { caseNumber: '1542/2026', court: 'محكمة شمال الجيزة', time: '10:30 ص', status: 'مؤجلة', }, { caseNumber: '887/2026', court: 'محكمة الأسرة', time: '12:00 م', status: 'حكم', }, { caseNumber: '332/2026', court: 'محكمة الجنح', time: '1:30 م', status: 'مرافعة', }, ];
+
+const tasks = [ 'استخراج شهادة من الجدول', 'إعلان صحيفة دعوى', 'متابعة تنفيذ حكم', 'تحضير مذكرة دفاع', ];
+
+return ( <div className="fixed bottom-5 left-1/2 -translate-x-1/2 md:hidden z-50"> <div className="bg-slate-900 text-white px-6 py-4 rounded-full shadow-2xl flex items-center gap-6 border border-slate-700"> <button className="text-sm font-bold text-amber-400">الرئيسية</button> <button className="text-sm">القضايا</button> <button className="text-sm">الجلسات</button> <button className="text-sm">الموكلين</button> </div> </div>
+
+(
+<div className="min-h-screen bg-slate-100 flex flex-col md:flex-row" dir="rtl">
+  {/* Sidebar */}
+  <aside className="w-72 bg-slate-900 text-white p-6 hidden md:flex flex-col justify-between shadow-2xl">
+    <div>
+      <div className="mb-10">
+        <h1 className="text-2xl font-bold text-amber-400">Atef Law Office</h1>
+        <p className="text-slate-400 mt-2 text-sm">نظام إدارة مكتب المحاماة</p>
+      </div>
+
+      <nav className="space-y-3">
+        {[
+          'لوحة التحكم',
+          'القضايا',
+          'الجلسات',
+          'الموكلين',
+          'الأعمال الإدارية',
+          'التقارير',
+          'التقويم',
+          'الإعدادات',
+        ].map((item) => (
+          <div
+            key={item}
+            className="bg-slate-800 hover:bg-amber-500 hover:text-black transition-all duration-300 cursor-pointer rounded-2xl px-4 py-3 font-medium"
+          >
+            {item}
+          </div>
+        ))}
+      </nav>
+    </div>
+
+    <div className="bg-slate-800 rounded-2xl p-4 mt-8">
+      <p className="text-slate-400 text-sm">تسجيل الدخول</p>
+      <h3 className="font-bold mt-1">Admin</h3>
+    </div>
+  </aside>
+
+  {/* Main Content */}
+  <main className="flex-1 p-4 md:p-8 overflow-y-auto pb-28 md:pb-8">
+    {/* Header */}
+    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+      <div>
+        <h2 className="text-3xl font-bold text-slate-800">لوحة التحكم</h2>
+        <p className="text-slate-500 mt-2">إدارة القضايا والجلسات والأعمال اليومية</p>
+      </div>
+
+      <div className="flex gap-3">
+        <input
+          type="text"
+          placeholder="بحث عن قضية أو موكل..."
+          className="rounded-2xl px-5 py-3 border border-slate-300 bg-white shadow-sm focus:outline-none w-full md:w-72"
+        />
+
+        <button className="bg-amber-500 hover:bg-amber-400 transition-all text-black font-bold px-6 py-3 rounded-2xl shadow-lg whitespace-nowrap">
+          إضافة قضية
+        </button>
+      </div>
+    </div>
+
+    {/* Stats */}
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-10">
+      {stats.map((card) => (
+        <div
+          key={card.title}
+          className="bg-white rounded-3xl p-6 shadow-md hover:shadow-xl transition-all duration-300"
+        >
+          <p className="text-slate-500 text-sm mb-2">{card.title}</p>
+          <h3 className="text-4xl font-bold text-slate-800">{card.value}</h3>
+        </div>
+      ))}
+    </div>
+
+    {/* Content Grid */}
+    <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      {/* Sessions */}
+      <div className="xl:col-span-2 bg-white rounded-3xl p-6 shadow-md">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl font-bold text-slate-800">جلسات اليوم</h3>
+          <button className="text-amber-600 font-semibold">عرض الكل</button>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-right">
+            <thead>
+              <tr className="text-slate-500 border-b">
+                <th className="pb-4">رقم القضية</th>
+                <th className="pb-4">المحكمة</th>
+                <th className="pb-4">الميعاد</th>
+                <th className="pb-4">الحالة</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {sessions.map((session, index) => (
+                <tr key={index} className="border-b last:border-0 hover:bg-slate-50 transition-all">
+                  <td className="py-4 font-semibold text-slate-700">{session.caseNumber}</td>
+                  <td className="py-4 text-slate-600">{session.court}</td>
+                  <td className="py-4 text-slate-600">{session.time}</td>
+                  <td className="py-4">
+                    <span className="bg-amber-100 text-amber-700 px-4 py-2 rounded-full text-sm font-semibold">
+                      {session.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Tasks */}
+      <div className="bg-white rounded-3xl p-6 shadow-md">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl font-bold text-slate-800">الأعمال الإدارية</h3>
+        </div>
+
+        <div className="space-y-4">
+          {tasks.map((task, index) => (
+            <div
+              key={index}
+              className="flex items-center justify-between bg-slate-50 rounded-2xl p-4 hover:bg-slate-100 transition-all"
+            >
+              <span className="text-slate-700 font-medium">{task}</span>
+              <input type="checkbox" className="w-5 h-5" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    {/* Recent Cases */}
+    <div className="bg-white rounded-3xl p-6 shadow-md mt-6">
+      <div className="flex items-center justify-between mb-6">
+        <h3 className="text-xl font-bold text-slate-800">القضايا الحديثة</h3>
+        <button className="bg-slate-900 text-white px-5 py-2 rounded-2xl hover:bg-slate-700 transition-all">
+          إضافة قضية جديدة
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        {[1, 2, 3].map((item) => (
+          <div
+            key={item}
+            className="border border-slate-200 rounded-3xl p-5 hover:shadow-lg transition-all bg-slate-50"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <span className="bg-green-100 text-green-700 px-4 py-1 rounded-full text-sm font-semibold">
+                نشطة
+              </span>
+
+              <span className="text-slate-500 text-sm">مدني</span>
+            </div>
+
+            <h4 className="text-lg font-bold text-slate-800 mb-2">
+              قضية رقم 2026/{item}55
+            </h4>
+
+            <p className="text-slate-600 mb-4">
+              محكمة جنوب القاهرة الابتدائية
+            </p>
+
+            <div className="flex items-center justify-between text-sm text-slate-500">
+              <span>الجلسة القادمة</span>
+              <span>15 مايو 2026</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </main>
+</div>
+
+); }
